@@ -4,9 +4,36 @@
 
 > **A featherweight (`~3.74KB` gzipped) Shopify theme extension & fit-calculator starter for apparel stores — zero React bloat on storefront pages, instant garment flat-measurement fit recommendations, and included unit tests.**
 
-[**中文说明 (README_CN)**](README_CN.md) · [**Work With Me**](#connect--custom-projects)
+[**中文说明 (README_CN)**](README_CN.md) · [**Quick Start**](#quick-start) · [**Work With Me**](#connect--custom-projects)
+
+![FlatSize AI Storefront Preview](assets/preview.png)
 
 ---
+
+## Quick Start
+
+Requires **Node.js `>=22.18.0`**.
+
+```bash
+git clone https://github.com/HSG020/shopify-flatsize-ai.git
+cd shopify-flatsize-ai
+
+# Run all 9 automated tests (gzip budget, unit conversion, sizing, GDPR webhooks, compliance)
+node tests/run_tests.mjs
+
+# Check storefront asset gzip budget only (JS < 6KB, CSS < 3KB)
+npm run check:size
+
+# Preview the live interactive widget locally
+open preview/demo.html
+# Or serve over HTTP:
+python3 -m http.server 8080
+# -> http://localhost:8080/preview/demo.html
+```
+
+Measured bundle sizes (`node tests/run_tests.mjs`):
+- `flatsize-widget.js`: `12,599 B` raw / **`3,743 B` gzip** (budget: `6,144 B`)
+- `flatsize-widget.css`: `6,640 B` raw / **`1,854 B` gzip** (budget: `3,072 B`)
 
 ## Structure
 

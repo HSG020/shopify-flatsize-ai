@@ -2,7 +2,41 @@
 
 > 面向独立站服装卖家的极简开源 Shopify 主题扩展模板：店面端零框架臃肿（约 `3.74KB` gzip），根据平铺尺寸即时给出尺码建议，自带本地预览页与测试套件。
 
-[**English README**](README.md) · [**联系与定制合作**](#联系我与定制合作)
+[**English README**](README.md) · [**快速开始**](#快速开始) · [**联系与定制合作**](#联系我与定制合作)
+
+![FlatSize AI 门店预览](assets/preview.png)
+
+---
+
+## 快速开始
+
+需要 **Node.js `>=22.18.0`**。
+
+```bash
+git clone https://github.com/HSG020/shopify-flatsize-ai.git
+cd shopify-flatsize-ai
+
+# 运行全部 9 项自动化测试（gzip 体积预算、单位换算、尺码推荐、GDPR Webhook 与合规契约）
+node tests/run_tests.mjs
+
+# 仅检查店面端资源 gzip 预算（JS < 6KB、CSS < 3KB）
+npm run check:size
+
+# 本地预览交互式尺码弹窗
+open preview/demo.html
+# 或启动本地静态服务：
+python3 -m http.server 8080
+# 访问 http://localhost:8080/preview/demo.html
+```
+
+实测产物体积：JS **`3,743 B` gzip**（上限 `6KB`），CSS **`1,854 B` gzip**（上限 `3KB`）。
+
+## 目录结构
+
+- `extensions/` — 轻量店面端主题扩展块（`<4KB` gzip JS）
+- `server/` — 尺码推荐计算、AI 抽取与 Webhook 处理逻辑
+- `preview/` — 零外网请求的本地独立预览页（`preview/demo.html`）
+- `tests/` — 自动化验证套件（`node tests/run_tests.mjs`）
 
 ---
 
