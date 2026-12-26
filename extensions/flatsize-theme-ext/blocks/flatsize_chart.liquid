@@ -1,0 +1,105 @@
+{%- comment -%}
+  FlatSize AI — Zero-residue OS 2.0 Theme App Extension Block
+  Reads product.metafields['$app'].size_chart_ref directly via Liquid SSR.
+  Zero theme.liquid edits, zero runtime cross-origin fetches, instant clean uninstall.
+{%- endcomment -%}
+{%- assign fs_chart = product.metafields['$app'].size_chart_ref.value -%}
+{%- if fs_chart != blank -%}
+  {%- assign fs_uid = block.id | handleize -%}
+  {%- assign fs_default_unit = fs_chart.default_unit.value | default: block.settings.default_unit | default: 'cm' -%}
+  {%- assign fs_enable_rec = fs_chart.enable_recommender.value -%}
+  {%- if fs_enable_rec == nil -%}{%- assign fs_enable_rec = block.settings.enable_recommender -%}{%- endif -%}
+  {%- assign fs_dialog_id = 'fs-dialog-' | append: fs_uid -%}
+
+  {{ 'flatsize-widget.css' | asset_url | stylesheet_tag }}
+
+  <div
+    class="fs-root"
+    data-fs-root
+    data-fs-default-unit="{{ fs_default_unit | escape }}"
+    data-fs-enable-recommender="{% if fs_enable_rec %}true{% else %}false{% endif %}"
+  >
+    {%- if block.settings.display_mode == 'inline' -%}
+      {% render 'flatsize_table_ssr',
+        chart: fs_chart,
+        dialog_id: fs_dialog_id,
+        default_unit: fs_default_unit,
+        enable_recommender: fs_enable_rec,
+        is_modal: false
+      %}
+    {%- else -%}
+      <button
+        type="button"
+        class="fs-trigger"
+        data-fs-open="{{ fs_dialog_id }}"
+        aria-haspopup="dialog"
+        aria-controls="{{ fs_dialog_id }}"
+      >
+        <svg class="fs-trigger__icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M2 6.5A1.5 1.5 0 0 1 3.5 5h13A1.5 1.5 0 0 1 18 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 13.5v-7ZM3.5 6a.5.5 0 0 0-.5.5V9h2v1H3v3.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5h-13Zm3 3h1v2h-1V9Zm3 0h1v3h-1V9Zm3 0h1v2h-1V9Z"/>
+        </svg>
+        <span>{{ block.settings.button_label | default: 'Size Guide' | escape }}</span>
+      </button>
+
+      <dialog
+        id="{{ fs_dialog_id }}"
+        class="fs-dialog"
+        closedby="any"
+        aria-labelledby="{{ fs_dialog_id }}-title"
+        data-fs-dialog
+      >
+        {% render 'flatsize_table_ssr',
+          chart: fs_chart,
+          dialog_id: fs_dialog_id,
+          default_unit: fs_default_unit,
+          enable_recommender: fs_enable_rec,
+          is_modal: true
+        %}
+      </dialog>
+    {%- endif -%}
+  </div>
+
+  <script src="{{ 'flatsize-widget.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FlatSize Chart",
+  "target": "section",
+  "templates": ["product"],
+  "settings": [
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display mode",
+      "options": [
+        { "value": "modal", "label": "Popup button (Modal)" },
+        { "value": "inline", "label": "Inline table on page" }
+      ],
+      "default": "modal"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Size Guide"
+    },
+    {
+      "type": "select",
+      "id": "default_unit",
+      "label": "Fallback default unit",
+      "options": [
+        { "value": "cm", "label": "Centimeters (CM)" },
+        { "value": "in", "label": "Inches (IN)" }
+      ],
+      "default": "cm"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_recommender",
+      "label": "Enable fit recommender",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,67 @@
+# FlatSize AI — Shopify App Configuration (2026-10)
+# Reference: https://shopify.dev/docs/apps/build/cli-for-apps/app-configuration
+name = "FlatSize AI"
+client_id = "REPLACE_WITH_PARTNER_CLIENT_ID"
+application_url = "https://app.flatsize.example.com"
+embedded = true
+handle = "flatsize-ai"
+
+[build]
+automatically_update_urls_on_dev = true
+include_config_on_deploy = true
+
+# Minimal OAuth scopes — NEVER request read_customers, read_orders, or write_themes.
+# Declarative $app metaobject/metafield definitions below are synced via `shopify app deploy`.
+[access_scopes]
+scopes = "read_products,write_products,read_metaobjects,write_metaobjects"
+
+[auth]
+redirect_urls = [
+  "https://app.flatsize.example.com/auth/callback",
+  "https://app.flatsize.example.com/auth/shopify/callback"
+]
+
+[webhooks]
+api_version = "2026-10"
+
+# Mandatory uninstall cleanup — prevents ghost billing state & revokes sessions
+[[webhooks.subscriptions]]
+topics = [ "app/uninstalled" ]
+uri = "/webhooks/app/uninstalled"
+
+# Mandatory GDPR compliance webhooks (missing or failing HMAC 401 = auto-rejection)
+[[webhooks.subscriptions]]
+compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+uri = "/webhooks/compliance"
+
+# ============== Declarative $app Data Layer (Zero theme.liquid residue) ==============
+[metaobjects.app.size_chart]
+name = "FlatSize Chart"
+access.admin = "merchant_read_write"
+access.storefront = "public_read"
+
+[metaobjects.app.size_chart.fields.title]
+name = "Chart Title"
+type = "single_line_text_field"
+
+[metaobjects.app.size_chart.fields.chart_json]
+name = "Structured Chart JSON"
+type = "json"
+
+[metaobjects.app.size_chart.fields.default_unit]
+name = "Default Unit"
+type = "single_line_text_field"
+
+[metaobjects.app.size_chart.fields.enable_recommender]
+name = "Enable Recommender"
+type = "boolean"
+
+[metaobjects.app.size_chart.fields.note_text]
+name = "Fit Note"
+type = "multi_line_text_field"
+
+[product.metafields.app.size_chart_ref]
+name = "FlatSize Chart Reference"
+type = "metaobject_reference<$app:size_chart>"
+access.admin = "merchant_read_write"
+access.storefront = "public_read"

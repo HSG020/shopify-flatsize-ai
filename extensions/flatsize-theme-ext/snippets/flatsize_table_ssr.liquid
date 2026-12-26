@@ -1,0 +1,121 @@
+{%- comment -%}
+  FlatSize AI — Liquid SSR table & structured JSON payload renderer.
+  Outputs semantic table HTML + <script type="application/json"> for instant <10ms hydration.
+{%- endcomment -%}
+{%- assign fs_data = chart.chart_json.value -%}
+{%- assign fs_title = chart.title.value | default: fs_data.chartTitle | default: 'Size Guide' -%}
+{%- assign fs_note = chart.note_text.value | default: fs_data.fitNote -%}
+{%- assign fs_caption_id = dialog_id | append: '-caption' -%}
+
+<div class="fs-panel" data-fs-panel data-fs-unit="{{ default_unit | escape }}">
+  <div class="fs-header">
+    {%- if is_modal -%}
+      <h1 id="{{ dialog_id }}-title" class="fs-title">{{ fs_title | escape }}</h1>
+    {%- else -%}
+      <h2 id="{{ dialog_id }}-title" class="fs-title">{{ fs_title | escape }}</h2>
+    {%- endif -%}
+
+    <div class="fs-header__actions">
+      <div class="fs-unit-toggle" role="group" aria-label="{{ 'unit.toggle_label' | t }}">
+        <button
+          type="button"
+          class="fs-unit-btn"
+          data-fs-unit-btn="cm"
+          aria-pressed="{% if default_unit == 'cm' %}true{% else %}false{% endif %}"
+        >{{ 'unit.cm' | t }}</button>
+        <button
+          type="button"
+          class="fs-unit-btn"
+          data-fs-unit-btn="in"
+          aria-pressed="{% if default_unit == 'in' %}true{% else %}false{% endif %}"
+        >{{ 'unit.in' | t }}</button>
+      </div>
+
+      {%- if is_modal -%}
+        <form method="dialog" class="fs-close-form">
+          <button
+            type="submit"
+            class="fs-close-btn"
+            aria-label="{{ 'dialog.close' | t }}"
+            autofocus
+          >&times;</button>
+        </form>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if fs_note != blank -%}
+    <p class="fs-note">{{ fs_note | escape }}</p>
+  {%- endif -%}
+
+  {%- if fs_data.columns != blank and fs_data.rows != blank -%}
+    <div class="fs-table-region" tabindex="0" role="region" aria-labelledby="{{ fs_caption_id }}">
+      <table class="fs-table" data-fs-table>
+        <caption id="{{ fs_caption_id }}" class="fs-sr-only">{{ fs_title | escape }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Size</th>
+            {%- for col in fs_data.columns -%}
+              {%- unless col.kind == 'size_label' -%}
+                <th scope="col" data-fs-col-unit="{{ col.unit | escape }}">
+                  {{ col.label | escape }}
+                  {%- if col.unit != 'none' -%}
+                    <span class="fs-th-unit" data-fs-th-unit="{{ col.unit | escape }}">({{ col.unit | escape }})</span>
+                  {%- endif -%}
+                </th>
+              {%- endunless -%}
+            {%- endfor -%}
+          </tr>
+        </thead>
+        <tbody>
+          {%- for row in fs_data.rows -%}
+            <tr data-fs-size-row="{{ row.sizeLabel | escape }}">
+              <th scope="row">{{ row.sizeLabel | escape }}</th>
+              {%- assign val_index = 0 -%}
+              {%- for col in fs_data.columns -%}
+                {%- unless col.kind == 'size_label' -%}
+                  {%- assign cell_val = row.values[val_index] | default: '-' -%}
+                  <td
+                    data-fs-raw="{{ cell_val | escape }}"
+                    data-fs-unit="{{ col.unit | escape }}"
+                  >{{ cell_val | escape }}</td>
+                  {%- assign val_index = val_index | plus: 1 -%}
+                {%- endunless -%}
+              {%- endfor -%}
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+  {%- endif -%}
+
+  {%- if enable_recommender -%}
+    <form class="fs-rec" data-fs-rec novalidate>
+      <div class="fs-rec__title">{{ 'recommender.heading' | t }}</div>
+      <div class="fs-rec__grid">
+        <label class="fs-field">
+          <span data-fs-height-label>{{ 'recommender.height_cm' | t }}</span>
+          <input type="number" name="height" min="40" max="240" step="0.5" inputmode="decimal" placeholder="172" />
+        </label>
+        <label class="fs-field">
+          <span data-fs-weight-label>{{ 'recommender.weight_kg' | t }}</span>
+          <input type="number" name="weight" min="20" max="350" step="0.5" inputmode="decimal" placeholder="66" />
+        </label>
+        <label class="fs-field">
+          <span>{{ 'recommender.fit_label' | t }}</span>
+          <select name="preference">
+            <option value="slim">{{ 'recommender.fit_slim' | t }}</option>
+            <option value="regular" selected>{{ 'recommender.fit_regular' | t }}</option>
+            <option value="loose">{{ 'recommender.fit_loose' | t }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="fs-rec__actions">
+        <button type="submit" class="fs-rec__submit">{{ 'recommender.submit' | t }}</button>
+        <output class="fs-rec__result" data-fs-rec-result aria-live="polite"></output>
+      </div>
+    </form>
+  {%- endif -%}
+
+  <script type="application/json" data-fs-json>{{ fs_data | json }}</script>
+</div>

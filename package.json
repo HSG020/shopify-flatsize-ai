@@ -1,0 +1,23 @@
+{
+  "name": "flatsize-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-residue Shopify AI size chart, unit converter, and fit recommender",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node tests/run_tests.mjs",
+    "check:size": "node tests/run_tests.mjs --size-only",
+    "typecheck": "tsc --noEmit",
+    "preview": "node -e \"console.log('Open preview/demo.html in a browser to test the live widget.')\""
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

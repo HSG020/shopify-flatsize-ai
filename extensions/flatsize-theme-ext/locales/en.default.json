@@ -1,0 +1,25 @@
+{
+  "trigger": {
+    "default_label": "Size Guide"
+  },
+  "unit": {
+    "cm": "CM",
+    "in": "IN",
+    "toggle_label": "Measurement unit"
+  },
+  "recommender": {
+    "heading": "Find my size",
+    "height_cm": "Height (cm)",
+    "height_in": "Height (in)",
+    "weight_kg": "Weight (kg)",
+    "weight_lbs": "Weight (lbs)",
+    "fit_label": "Fit preference",
+    "fit_slim": "Slim",
+    "fit_regular": "Regular",
+    "fit_loose": "Loose",
+    "submit": "Recommend size"
+  },
+  "dialog": {
+    "close": "Close size guide"
+  }
+}
